@@ -2,6 +2,7 @@ package com.ksbank.minibank.strict;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.mybatis.spring.annotation.MapperScan;
 
 /**
  * KS-Bank mockup — COBOL to Java 1:1 구조 포팅 검증용 백엔드.
@@ -12,6 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * 10번의 별도 JVM 프로세스로 실행한다(COBOL의 "프로그램 10개 = 실행파일 10개" 구조 대응).
  */
 @SpringBootApplication
+@MapperScan("com.ksbank.minibank.strict.online.dao")
 public class MinibankStrictApplication {
     public static void main(String[] args) {
         SpringApplication.run(MinibankStrictApplication.class, args);

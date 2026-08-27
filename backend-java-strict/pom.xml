@@ -27,23 +27,24 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
-    <!-- ★ spring-boot-starter-jdbc/JPA는 의도적으로 안 쓴다.
-         온라인 프로그램들도 raw JDBC(DriverManager)로 직접 커넥션을 관리해 COBOL의
-         EXEC SQL/SQLCODE/COMMIT/ROLLBACK 지점을 명시적으로 재현한다(§B 공유 Db 유틸). -->
+    <!-- ★ 회사 실무 툴 컨벤션(PGM_PHASE3 예시)에 맞춰 스프링이 관리하는 커넥션 풀
+         (HikariCP)을 쓴다 — COBOL의 EXEC SQL CONNECT/DISCONNECT/COMMIT은 이제
+         Java 코드 없이 주석으로만 남고, 실제 연결/트랜잭션은 스프링이 알아서 처리한다. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
     </dependency>
 
-    <!-- SQL은 Mapper(interface + XML)로 뺀다. mybatis-spring-boot-starter는 안 쓴다 —
-         그건 DataSource(커넥션 풀) 기반으로 SqlSessionFactory를 자동구성하는데, 이 모듈은
-         요청마다 Db.DB_CONNECT()로 새 커넥션을 얻는 구조(COBOL의 매 요청 CONNECT 재현)라
-         풀을 두면 안 된다. 순수 mybatis 코어만 받아 SqlSessionFactory를 직접 만들고,
-         매 요청 openSession(conn)에 그 커넥션을 그대로 넘긴다(db/MyBatisConfig 참고). -->
+    <!-- SQL은 Mapper(interface + XML)로 뺀다. mybatis-spring-boot-starter가
+         DataSource 기반으로 SqlSessionFactory/Mapper 빈을 자동구성한다. -->
     <dependency>
-      <groupId>org.mybatis</groupId>
-      <artifactId>mybatis</artifactId>
-      <version>3.5.16</version>
+      <groupId>org.mybatis.spring.boot</groupId>
+      <artifactId>mybatis-spring-boot-starter</artifactId>
+      <version>3.0.3</version>
     </dependency>
 
     <dependency>

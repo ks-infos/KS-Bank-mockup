@@ -25,6 +25,10 @@ public class CGIRESPService {
             .header("Cache-Control", "no-store");
     }
 
+    /** 리터럴 1:1 단계용 — 아직 RESP를 안 받고 호출만 하는 프로그램(예: NOTICE)이 쓴다. */
+    public CGIRESPService() {
+    }
+
     /** COBOL RESP(응답 버퍼)는 프로그램마다 다른 Dto에 들어있지만, 결국 문자열 하나다. */
     public CGIRESPService(String respBuf) {
         HttpServletResponse resp = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())

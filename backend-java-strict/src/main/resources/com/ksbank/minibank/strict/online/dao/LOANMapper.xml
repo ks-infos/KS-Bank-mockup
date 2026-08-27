@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ksbank.minibank.strict.online.dao.LOANDao">
+
+    <!-- EXEC SQL DECLARE C-LOAN CURSOR FOR SELECT LOAN_ID, PRINCIPAL, BALANCE,
+          METHOD, TERM_YEARS FROM LOAN_ASIS WHERE STATUS = RTRIM(:HV-ACT)
+          AND KOUZA_NO = :HV-KOUZA ORDER BY LOAN_ID -->
+    <select id="select_01" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto" resultType="com.ksbank.minibank.strict.online.dto.CLOANDto"><![CDATA[
+        SELECT LOAN_ID AS c_id, PRINCIPAL AS c_prin, BALANCE AS c_bal,
+               METHOD AS c_method, TERM_YEARS AS c_years
+          FROM LOAN_ASIS
+         WHERE STATUS   = RTRIM(#{HV_ACT})
+           AND KOUZA_NO = #{HV_KOUZA}
+         ORDER BY LOAN_ID
+    ]]></select>
+
+    <!-- EXEC SQL SELECT NVL(SUM(BALANCE),0) INTO :HV-USED FROM LOAN_ASIS
+          WHERE STATUS = RTRIM(:HV-ACT) AND KOUZA_NO = :HV-KOUZA -->
+    <select id="select_02" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto" resultType="long"><![CDATA[
+        SELECT COALESCE(SUM(BALANCE), 0)
+          FROM LOAN_ASIS
+         WHERE STATUS   = RTRIM(#{HV_ACT})
+           AND KOUZA_NO = #{HV_KOUZA}
+    ]]></select>
+
+    <!-- EXEC SQL SELECT COUNT(*) INTO :HV-CNT FROM KOUZA WHERE KOUZA_NO = :HV-KOUZA -->
+    <select id="select_03" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto" resultType="long"><![CDATA[
+        SELECT COUNT(*)
+          FROM KOUZA
+         WHERE KOUZA_NO = #{HV_KOUZA}
+    ]]></select>
+
+    <!-- EXEC SQL SELECT SEQ_LOAN_ASIS.NEXTVAL, SEQ_TORIHIKI.NEXTVAL
+          INTO :HV-LOANID, :HV-TID FROM DUAL -->
+    <select id="select_04" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto" resultType="com.ksbank.minibank.strict.online.dto.LOANDto"><![CDATA[
+        SELECT nextval('seq_loan_asis') AS hv_loanid, nextval('seq_torihiki') AS hv_tid
+    ]]></select>
+
+    <!-- EXEC SQL INSERT INTO LOAN_ASIS (LOAN_ID, KOUZA_NO, PRINCIPAL, BALANCE,
+          METHOD, TERM_YEARS, RATE, STATUS) VALUES (:HV-LOANID, :HV-KOUZA,
+          :HV-AMT, :HV-BAL, :HV-METHOD, :HV-YEARS, 2.5, RTRIM(:HV-ACT)) -->
+    <insert id="insert_01" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto"><![CDATA[
+        INSERT INTO LOAN_ASIS
+            (LOAN_ID, KOUZA_NO, PRINCIPAL, BALANCE, METHOD, TERM_YEARS, RATE, STATUS)
+        VALUES
+            (#{HV_LOANID}, #{HV_KOUZA}, #{HV_AMT}, #{HV_BAL}, #{HV_METHOD}, #{HV_YEARS}, 2.5, RTRIM(#{HV_ACT}))
+    ]]></insert>
+
+    <!-- EXEC SQL SELECT ZANDAKA INTO :HV-ZAN FROM KOUZA WHERE KOUZA_NO = :HV-KOUZA -->
+    <select id="select_05" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto" resultType="long"><![CDATA[
+        SELECT ZANDAKA
+          FROM KOUZA
+         WHERE KOUZA_NO = #{HV_KOUZA}
+    ]]></select>
+
+    <!-- EXEC SQL UPDATE KOUZA SET ZANDAKA = :HV-ZAN WHERE KOUZA_NO = :HV-KOUZA -->
+    <update id="update_01" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto"><![CDATA[
+        UPDATE KOUZA
+           SET ZANDAKA = #{HV_ZAN}
+         WHERE KOUZA_NO = #{HV_KOUZA}
+    ]]></update>
+
+    <!-- EXEC SQL INSERT INTO TORIHIKI (TORIHIKI_ID, KOUZA_NO, TORIHIKI_DT,
+          TORIHIKI_KBN, KINGAKU, AITE_KOUZA, TESURYO, TEKIYOU) VALUES
+          (:HV-TID, :HV-KOUZA, :HV-DT, '1', :HV-AMT, NULL, NULL, NULL) -->
+    <insert id="insert_02" parameterType="com.ksbank.minibank.strict.online.dto.LOANDto"><![CDATA[
+        INSERT INTO TORIHIKI
+            (TORIHIKI_ID, KOUZA_NO, TORIHIKI_DT, TORIHIKI_KBN, KINGAKU, AITE_KOUZA, TESURYO, TEKIYOU)
+        VALUES
+            (#{HV_TID}, #{HV_KOUZA}, #{HV_DT}, '1', #{HV_AMT}, NULL, NULL, NULL)
+    ]]></insert>
+
+</mapper>

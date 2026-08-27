@@ -1,6 +1,5 @@
 package com.ksbank.minibank.strict.online.login;
 
-import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.stereotype.Service;
 
 import com.ksbank.minibank.strict.online.cgi.CGINITService;
@@ -17,99 +16,78 @@ import com.ksbank.minibank.strict.online.util.NumFmt;
 @Service
 public class LOGINServiceImpl implements LOGINService {
 
-    private final SqlSessionFactory sqlSessionFactory;
+    private final LOGINDao dao;
 
-    public LOGINServiceImpl(SqlSessionFactory sqlSessionFactory) {
-        this.sqlSessionFactory = sqlSessionFactory;
+    public LOGINServiceImpl(LOGINDao dao) {
+        this.dao = dao;
     }
 
+    // MAIN.
     public void MAIN(LOGINDto dto) {
-        CGINITService CGINITService = new CGINITService();
-        WCGIDto.setCP_NAME("branch");
-    
-        CGIPARMService cGIPARAMService = new CGIPARMService();
-        dto.setHV_BR(WCGIDto.getCP_VALUE().substring(0,3));
-        WCGIDto.setCP_NAME("acct");
+        CGINITService CGINITService = new CGINITService();                       // CGIINIT 호출
+        WCGIDto.setCP_NAME("branch");                                            // 파라미터 이름을 branch로 지정
 
-        CGIPARMService cGIPARMService2 = new CGIPARMService();
-        dto.setHV_KOUZA(Cobol.NUMVAL(WCGIDto.getCP_VALUE()));
-        WCGIDto.setCP_NAME("pw");
+        CGIPARMService cGIPARAMService = new CGIPARMService();                  // CGIPARM 호출
+        dto.setHV_BR(WCGIDto.getCP_VALUE().substring(0, 3));                     // 받은 값 앞 3자리를 HV-BR로
+        WCGIDto.setCP_NAME("acct");                                              // 파라미터 이름을 acct로 지정
 
-        CGIPARMService cGIPARMService3 = new CGIPARMService();
-        dto.setHV_PW(WCGIDto.getCP_VALUE());
+        CGIPARMService cGIPARMService2 = new CGIPARMService();                  // CGIPARM 호출
+        dto.setHV_KOUZA(Cobol.NUMVAL(WCGIDto.getCP_VALUE()));                    // 숫자로 변환해서 HV-KOUZA로
+        WCGIDto.setCP_NAME("pw");                                                // 파라미터 이름을 pw로 지정
+
+        CGIPARMService cGIPARMService3 = new CGIPARMService();                  // CGIPARM 호출
+        dto.setHV_PW(WCGIDto.getCP_VALUE());                                     // 받은 값을 HV-PW로
 
         if (dto.getHV_PW() == null || dto.getHV_PW().isBlank()) {
-            throw CgiError.ERR_409("invalid_login");
+            throw CgiError.ERR_409("invalid_login");                             // 비밀번호 없으면 409 에러
         }
-        PDBCONService.DB_CONNECT();
+        PDBCONService.DB_CONNECT();                                             // DB 연결
 
-        long cnt = sqlSessionFactory.openSession(PDBCONService.CONN())
-        .getMapper(LOGINDao.class).select_01(dto);
+        long cnt = dao.select_01(dto);                                          // 계정/비밀번호 일치 건수 조회
         dto.setHV_CNT(cnt);
 
-        // IF HV-CNT = 0
-        //     PERFORM DB-DISCONNECT
-        //     MOVE "invalid_login" TO WK-ERRMSG PERFORM ERR-409
-        // END-IF
         if (dto.getHV_CNT() == 0) {
-            PDBCONService.DB_DISCONNECT();
-            throw CgiError.ERR_409("invalid_login");
+            PDBCONService.DB_DISCONNECT();                                      // 일치하는 계정 없으면 DB 연결 해제
+            throw CgiError.ERR_409("invalid_login");                             // 후 409 에러
         }
 
-        // EXEC SQL SELECT K.MEIGI_KANJI, K.SHUBETSU, K.ZANDAKA, K.JOUTAI, X.ACCT_TYPE
-        //     INTO :HV-KANJI, :HV-SHU, :HV-ZAN, :HV-JOU, :HV-TYPE
-        //     FROM KOUZA K, KOUZA_EXT X WHERE ... END-EXEC
-        LOGINDto row = sqlSessionFactory.openSession(PDBCONService.CONN())
-            .getMapper(LOGINDao.class).select_02(dto);
-        dto.setHV_KANJI(row.getHV_KANJI());
-        dto.setHV_SHU(row.getHV_SHU());
-        dto.setHV_ZAN(row.getHV_ZAN());
-        dto.setHV_JOU(row.getHV_JOU());
-        dto.setHV_TYPE(row.getHV_TYPE());
+        LOGINDto row = dao.select_02(dto);                                      // 계좌 상세 정보 조회
+        dto.setHV_KANJI(row.getHV_KANJI());                                     // 명의(한자)
+        dto.setHV_SHU(row.getHV_SHU());                                         // 종별
+        dto.setHV_ZAN(row.getHV_ZAN());                                         // 잔액
+        dto.setHV_JOU(row.getHV_JOU());                                         // 상태
+        dto.setHV_TYPE(row.getHV_TYPE());                                       // 계좌 유형
 
-        // PERFORM DB-DISCONNECT
-        PDBCONService.DB_DISCONNECT();
-        // PERFORM BUILD-JSON
-        BUILD_JSON(dto);
-        // CALL "CGIRESP" USING RESP
-        CGIRESPService cGIRESPService = new CGIRESPService(dto.getRESP_BUF().toString());
-        // STOP RUN
-        return;
+        PDBCONService.DB_DISCONNECT();                                          // DB 연결 해제
+        BUILD_JSON(dto);                                                        // 응답 JSON 조립
+        CGIRESPService cGIRESPService = new CGIRESPService(dto.getRESP_BUF().toString());  // 응답 전송
+        System.exit(0);                                                        // STOP RUN
     }
 
     // BUILD-JSON.
     private void BUILD_JSON(LOGINDto dto) {
-        // MOVE 1 TO RESP-PTR
-        dto.setRESP_PTR(1);
-        // MOVE SPACES TO RESP-BUF
-        dto.setRESP_BUF(new StringBuilder());
-        // MOVE HV-KOUZA TO WK-KOUZA-Z
-        dto.setWK_KOUZA_Z(String.format("%07d", dto.getHV_KOUZA()));
-        // STRING '{"ok":true,"kouza":"' WK-KOUZA-Z '","branch":"' FUNCTION TRIM(HV-BR)
-        //        '","meigiKanji":"' FUNCTION TRIM(HV-KANJI) '","shubetsu":"' HV-SHU
-        //        '","type":"' FUNCTION TRIM(HV-TYPE) '","joutai":"' HV-JOU '","zandaka":'
-        //        DELIMITED SIZE INTO RESP-BUF WITH POINTER RESP-PTR
-        dto.getRESP_BUF().append("{\"ok\":true,\"kouza\":\"");
-        dto.getRESP_BUF().append(dto.getWK_KOUZA_Z());
+        dto.setRESP_PTR(1);                                                     // 응답 버퍼 포인터 초기화
+        dto.setRESP_BUF(new StringBuilder());                                   // 응답 버퍼 비움
+        dto.setWK_KOUZA_Z(String.format("%07d", dto.getHV_KOUZA()));           // 계좌번호를 7자리로 편집
+
+        dto.getRESP_BUF().append("{\"ok\":true,\"kouza\":\"");                 // 응답 JSON 시작부 조립
+        dto.getRESP_BUF().append(dto.getWK_KOUZA_Z());                          // 계좌번호(7자리)
         dto.getRESP_BUF().append("\",\"branch\":\"");
-        dto.getRESP_BUF().append(Cobol.TRIM(dto.getHV_BR()));
+        dto.getRESP_BUF().append(Cobol.TRIM(dto.getHV_BR()));                    // 지점 코드(공백 제거)
         dto.getRESP_BUF().append("\",\"meigiKanji\":\"");
-        dto.getRESP_BUF().append(Cobol.TRIM(dto.getHV_KANJI()));
+        dto.getRESP_BUF().append(Cobol.TRIM(dto.getHV_KANJI()));                 // 명의(공백 제거)
         dto.getRESP_BUF().append("\",\"shubetsu\":\"");
-        dto.getRESP_BUF().append(dto.getHV_SHU());
+        dto.getRESP_BUF().append(dto.getHV_SHU());                              // 종별
         dto.getRESP_BUF().append("\",\"type\":\"");
-        dto.getRESP_BUF().append(Cobol.TRIM(dto.getHV_TYPE()));
+        dto.getRESP_BUF().append(Cobol.TRIM(dto.getHV_TYPE()));                  // 계좌 유형(공백 제거)
         dto.getRESP_BUF().append("\",\"joutai\":\"");
-        dto.getRESP_BUF().append(dto.getHV_JOU());
-        dto.getRESP_BUF().append("\",\"zandaka\":");
-        dto.setRESP_PTR(dto.getRESP_BUF().length() + 1);
-        // MOVE HV-ZAN TO WK-NUM11
-        // PERFORM FMT-NUM
-        // STRING FUNCTION TRIM(NUM-STR) '}' DELIMITED SIZE INTO RESP-BUF WITH POINTER RESP-PTR
-        dto.getRESP_BUF().append(NumFmt.trim(dto.getHV_ZAN()));
+        dto.getRESP_BUF().append(dto.getHV_JOU());                              // 상태
+        dto.getRESP_BUF().append("\",\"zandaka\":");                            // 잔액 필드(숫자라 따옴표 없음)
+        dto.setRESP_PTR(dto.getRESP_BUF().length() + 1);                        // 포인터 갱신
+
+        dto.getRESP_BUF().append(NumFmt.trim(dto.getHV_ZAN()));                 // 잔액 숫자 편집(FMT-NUM+TRIM)
         dto.getRESP_BUF().append('}');
-        dto.setRESP_PTR(dto.getRESP_BUF().length() + 1);
-        // SUBTRACT 1 FROM RESP-PTR GIVING RESP-LEN
-        dto.setRESP_LEN(dto.getRESP_PTR() - 1);
+        dto.setRESP_PTR(dto.getRESP_BUF().length() + 1);                        // 포인터 갱신
+        dto.setRESP_LEN(dto.getRESP_PTR() - 1);                                  // 최종 응답 길이 계산
     }
 }

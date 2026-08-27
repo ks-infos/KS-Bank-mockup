@@ -1,7 +1,9 @@
 package com.ksbank.minibank.strict.online.dao;
 
+import org.apache.ibatis.annotations.Mapper;
 import com.ksbank.minibank.strict.online.dto.LOGINDto;
 
+@Mapper
 public interface LOGINDao {
 
     // EXEC SQL SELECT COUNT(*) INTO :HV-CNT FROM KOUZA_EXT WHERE ... END-EXEC

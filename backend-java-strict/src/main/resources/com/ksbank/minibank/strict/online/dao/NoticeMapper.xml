@@ -5,7 +5,7 @@
     <!-- EXEC SQL DECLARE C-NOTICE CURSOR FOR SELECT NOTICE_DATE, TAG, TITLE
            FROM NOTICE_ASIS WHERE IS_ACTIVE = :HV-ACT
           ORDER BY NOTICE_DATE DESC, NOTICE_ID DESC -->
-    <select id="select_01" parameterType="NOTICEDto" resultType="CNOTICEDto"><![CDATA[
+    <select id="select_01" parameterType="com.ksbank.minibank.strict.online.dto.NOTICEDto" resultType="com.ksbank.minibank.strict.online.dto.CNOTICEDto"><![CDATA[
         SELECT notice_date AS c_date, tag AS c_tag, title AS c_title
           FROM NOTICE_ASIS
          WHERE IS_ACTIVE = #{HV_ACT}
@@ -18,7 +18,7 @@
     ]]></select>
 
     <!-- IF WK-BODY = SPACES EXEC SQL INSERT ... NULL ... END-EXEC END-IF -->
-    <insert id="insert_01" parameterType="NOTICEDto"><![CDATA[
+    <insert id="insert_01" parameterType="com.ksbank.minibank.strict.online.dto.NOTICEDto"><![CDATA[
         INSERT INTO NOTICE_ASIS
           (NOTICE_ID, NOTICE_DATE, TAG, TITLE, BODY, IS_ACTIVE)
         VALUES
@@ -27,7 +27,7 @@
     ]]></insert>
 
     <!-- ELSE EXEC SQL INSERT ... RTRIM(:HV-BODY) ... END-EXEC -->
-    <insert id="insert_02" parameterType="NOTICEDto"><![CDATA[
+    <insert id="insert_02" parameterType="com.ksbank.minibank.strict.online.dto.NOTICEDto"><![CDATA[
         INSERT INTO NOTICE_ASIS
           (NOTICE_ID, NOTICE_DATE, TAG, TITLE, BODY, IS_ACTIVE)
         VALUES
