@@ -1,7 +1,6 @@
 package com.ksbank.minibank.strict.online.util;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
@@ -16,7 +15,6 @@ import java.time.format.DateTimeFormatter;
 public final class Cobol {
 
     private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("yyyyMMdd");
-    private static final DateTimeFormatter YMDHMS = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
     private Cobol() {
     }
@@ -45,11 +43,6 @@ public final class Cobol {
     /** {@code FUNCTION CURRENT-DATE(1:8)} 대응 — 8자리 yyyyMMdd. */
     public static String CURRENT_DATE() {
         return LocalDate.now().format(YMD);
-    }
-
-    /** {@code FUNCTION CURRENT-DATE(1:14)} 대응 — 14자리 yyyyMMddHHmmss. */
-    public static String CURRENT_DATETIME14() {
-        return LocalDateTime.now().format(YMDHMS);
     }
 
     /** {@code MOVE <numeric> TO PIC 9(digits)} — 숫자 값 유지, 고위자리 절단(부호 유지). */
