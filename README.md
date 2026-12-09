@@ -85,6 +85,8 @@ docker compose -f backend-java/compose.java.yml       up -d --build   # Java 스
 # → Java : http://localhost:8081/   (프론트 + API 동일 오리진)
 ```
 
+**SSO 헤더 인증 모드(ModernizePro Compare Web 툴 검증용)** — Java 스택(`8081`)만. 기본 `off`(기존 동작 그대로). 켜면 모든 요청(HTML·정적·API)에서 인증 헤더를 요구하고, 없으면 `401`. 값이 있으면 로그인 ID로 보고 화면 상단에 `ログイン中: <ID>` 를 띄운다. `backend-java/compose.java.yml` 의 `app.environment` 에 `AUTH_HEADER_MODE: on` (기본 `off`), `AUTH_HEADER_NAME: UID` (기본 `UID`, 헤더명 미정이면 `HTTP_UID` 등으로 변경) 를 넣고 `docker compose -f backend-java/compose.java.yml up -d --build` 로 재기동한다.
+
 | 서비스 | 컨테이너 | 포트(host→cont) | 연결 DB |
 |---|---|---|---|
 | COBOL 백엔드 (Shift-JIS) | `mb-cobol-sjis` | `8092→80` (화면+API) | `oracle_sjis` **XEPDB1**, `minibank/minibank` |

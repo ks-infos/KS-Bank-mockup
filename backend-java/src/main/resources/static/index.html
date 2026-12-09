@@ -10,7 +10,14 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+<div id="sso-banner" hidden style="padding:6px 16px;background:#0b3d2e;color:#fff;font:600 13px/1.4 'Noto Sans JP',sans-serif"></div>
 <div id="app"></div>
+<script>
+  // ヘッダー認証モード(on)のとき、ログインユーザー ID を上部に表示（ツールの録画/実行確認用）。
+  fetch('./api/whoami').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.uid) { var b = document.getElementById('sso-banner'); b.textContent = 'ログイン中: ' + d.uid; b.hidden = false; }
+  }).catch(function () {});
+</script>
 <script src="./app.js"></script>
 </body>
 </html>
