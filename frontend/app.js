@@ -1,6 +1,9 @@
 (function () {
 'use strict';
 
+/* KS銀行 로고 심볼 (원본: docs/logo/kit/master/ks-bank-symbol.svg) */
+var LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="KS銀行"><path fill="#FFCC00" d="M8 128 A120 120 0 1 1 248 128 A120 120 0 1 1 8 128 Z"/><path fill="#1A1A1A" d="M102.9 47 L120.8 57.3 Q128 61.5 128 69.8 L128 172.5 L110.1 162.2 Q102.9 158 102.9 149.6 Z M128 103.5 L187.7 69.1 Q194.9 64.9 194.9 73.2 L194.9 85.5 Q194.9 93.9 187.7 98.1 L128 132.5 Z M129.4 184.2 Q129.4 180 133 177.9 L194.9 142.2 L194.9 162.8 Q194.9 171.2 187.7 175.4 L129.4 209 Z"/><path fill="#FFFFFF" d="M61.1 142.2 L123 177.9 Q126.6 180 126.6 184.2 L126.6 209 L68.3 175.4 Q61.1 171.2 61.1 162.8 Z M128 132.5 L153.1 118 L192.9 141 L167.8 155.5 Z"/></svg>';
+
 /* ============================================================
    2026-08: ASIS(COBOL) 응답은 charset=Shift_JIS 로 바뀌었다(브라우저
    encodeURIComponent는 요청을 항상 UTF-8로만 보내지만, 응답은 COBOL이
@@ -704,7 +707,7 @@ function trashSvg() { return '<svg width="16" height="16" viewBox="0 0 24 24" fi
 function tplLogin() {
   var T = App.T(), s = App.state;
   return '<div class="flex-center"><div style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:20px">' +
-    '<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="logo-mark" style="width:54px;height:54px;border-radius:15px;font-size:20px">KS</div></div>' +
+    '<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="logo-mark" style="width:54px;height:54px">' + LOGO_SVG + '</div></div>' +
     '<form class="card-box" data-onsubmit="' + onSubmit(App.doLogin) + '">' +
     '<div style="font-size:16px;font-weight:900">' + esc(T.login_title) + '</div>' +
     (s.loginErr ? '<div class="err-box">⚠ ' + esc(s.loginErr) + '</div>' : '') +
@@ -812,7 +815,7 @@ function tplSignup() {
   var steps = stepIndicator(s.suStep, [T.su_step1, T.su_step2, T.su_step3]);
   var body = s.suStep === 1 ? tplSuStep1() : s.suStep === 2 ? tplSuStep2() : tplSuStep3();
   return '<div class="flex-center"><div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:18px">' +
-    '<div class="row" style="gap:12px"><div class="logo-mark" style="width:44px;height:44px;border-radius:12px;font-size:16px">KS</div><div><div style="font-size:18px;font-weight:900">' + esc(T.su_title) + '</div><div style="font-size:11px;color:#8a97b0">' + esc(T.bankName) + '</div></div></div>' +
+    '<div class="row" style="gap:12px"><div class="logo-mark" style="width:44px;height:44px">' + LOGO_SVG + '</div><div><div style="font-size:18px;font-weight:900">' + esc(T.su_title) + '</div><div style="font-size:11px;color:#8a97b0">' + esc(T.bankName) + '</div></div></div>' +
     steps +
     (s.suErr ? '<div class="err-box">⚠ ' + esc(s.suErr) + '</div>' : '') +
     body +
@@ -842,7 +845,7 @@ function tplHeader() {
   }
   return '<header class="app-header"><div class="app-header-inner">' +
     '<div class="row" style="gap:12px;cursor:pointer" data-click="' + onClick(App.goHome) + '">' +
-    '<div class="logo-mark">KS</div>' +
+    '<div class="logo-mark">' + LOGO_SVG + '</div>' +
     '<div><div style="font-size:17px;font-weight:900">' + esc(T.bankName) + '</div><div style="font-size:10.5px;color:#8a97b0">' + esc(T.bankSub) + '</div></div>' +
     '</div>' +
     '<div class="row" style="gap:16px;flex-wrap:wrap">' +

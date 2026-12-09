@@ -60,7 +60,8 @@ a{color:inherit}
 /* header */
 .app-header{background:#fff;border-bottom:1px solid #e9edf3}
 .app-header-inner{max-width:960px;margin:0 auto;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.logo-mark{width:40px;height:40px;border-radius:11px;background:#ffcc00;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#1a1a1a;letter-spacing:-.5px}
+.logo-mark{width:40px;height:40px;flex-shrink:0}
+.logo-mark svg{display:block;width:100%;height:100%}
 .gear-btn{width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;background:#fff;color:#1a1a1a;border:1px solid #cfd8ea}
 .gear-btn.is-open{background:#ffcc00;border-color:#ffcc00}
 .popover-backdrop{position:fixed;inset:0;z-index:70}
