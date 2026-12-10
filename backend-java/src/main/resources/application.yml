@@ -20,6 +20,13 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+auth:
+  # SSO ヘッダー認証の擬似モード（ModernizePro Compare Web ツール検証用）。
+  # on のとき全リクエストで下記ヘッダーを要求。既定 off（従来どおり）。
+  header:
+    mode: ${AUTH_HEADER_MODE:off}
+    name: ${AUTH_HEADER_NAME:UID}
+
 app:
   batch:
     # 야간배치 帳票 7종 출력 위치. COBOL 의 /app/build/data 에 대응.
