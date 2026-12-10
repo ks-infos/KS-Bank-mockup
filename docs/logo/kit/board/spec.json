@@ -1,0 +1,37 @@
+{
+  "brand": "KS銀行",
+  "tagline": "インターネットバンキング",
+  "brief": "KS 그룹의 인터넷뱅킹 은행. 그룹 KS 로고(30° 접힘 큐브)와 한 가족이면서, 앱의 노란색을 지키고, 믿음직하면서도 친근해야 한다.",
+  "adjectives": ["신뢰", "견고", "친근", "밝음"],
+  "criteria": "성공 기준: 그룹 KS 로고와 한 가족으로 읽힐 것 · 노랑+KS 유지 · 16px·단색·반전에서도 성립할 것.",
+  "industry": "finance",
+  "nav": ["口座", "振込", "ローン"],
+  "brand_color": "#FFCC00",
+  "tile_color": "#FFCC00",
+  "greyscale": false,
+  "final": true,
+  "deck_title": "최종 로고",
+  "designer": "KS情報システム",
+  "concepts": [
+    {
+      "name": "KS Coin Fold",
+      "symbol": "../master/ks-bank-symbol.svg",
+      "lockup": "../master/ks-bank-horizontal.svg",
+      "symbol_on_tile": "../master/ks-bank-symbol.svg",
+      "symbol_on_dark": "../master/ks-bank-symbol-dark.svg",
+      "lockup_on_dark": "../master/ks-bank-horizontal-dark.svg",
+      "idea": "그룹 KS 접힘 마크를 노란 동전 위에 — 맡긴 돈을 KS가 지킨다.",
+      "rationale": [
+        "그룹 로고의 30° 큐브 문법을 그대로 물려받아 한 가족으로 읽힘",
+        "노란 동전 = 앱의 기존 노랑 + 은행·화폐의 원형",
+        "기본(노란 동전)과 반전(짙은 동전) 두 버전으로 어떤 배경에도 대응"
+      ]
+    }
+  ],
+  "recommendation": "기본은 노란 동전, 어두운 배경·다크 모드에는 짙은 동전(반전판)을 쓴다.",
+  "next_steps": [
+    "frontend .logo-mark 를 새 심볼로 교체 (승인 시)",
+    "상표 검색(J-PlatPat 등) 및 글꼴 라이선스 확인",
+    "인쇄용 CMYK/별색은 인쇄소 교정으로 확정"
+  ]
+}
